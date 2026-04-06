@@ -46,6 +46,18 @@ def test_fixurl():
         "http://example.com/somepath.cgi")
     assert bugzilla.Bugzilla.fix_url("http:///foo") == "http:///foo"
 
+    # Subpath deployments with force_rest: /rest/ must be appended to the path
+    assert (bugzilla.Bugzilla.fix_url(
+            "https://bugs.freebsd.org/bugzilla", force_rest=True) ==
+        "https://bugs.freebsd.org/bugzilla/rest/")
+    assert (bugzilla.Bugzilla.fix_url(
+            "https://example.com/bugzilla/", force_rest=True) ==
+        "https://example.com/bugzilla/rest/")
+    # Already contains /rest - must not append again
+    assert (bugzilla.Bugzilla.fix_url(
+            "https://example.com/bugzilla/rest/", force_rest=True) ==
+        "https://example.com/bugzilla/rest/")
+
 
 def testPostTranslation():
     def _testPostCompare(bz, indict, outexpect):

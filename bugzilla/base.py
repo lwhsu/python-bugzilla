@@ -154,6 +154,10 @@ class Bugzilla(object):
             path = 'xmlrpc.cgi'
             if force_rest:
                 path = "rest/"
+        elif force_rest and "/rest" not in path:
+            if not path.endswith("/"):
+                path += "/"
+            path += "rest/"
 
         if not path.startswith("/"):
             path = "/" + path
