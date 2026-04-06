@@ -532,6 +532,11 @@ def _do_query(bz, opt, parser):
                 fieldname = rest + "_" + fieldname
             elif fieldname == "flag":
                 fieldname = "flags"
+            elif fieldname == "comments":
+                # Comments are not a bug field; they are only available
+                # via the separate Bug.comments API endpoint.  Exclude
+                # from include_fields and fetch in the renderer instead.
+                continue
             elif fieldname == "cve":
                 fieldname = ["keywords", "blocks"]
             elif fieldname == "__unicode__":
@@ -795,7 +800,14 @@ def _bug_field_repl_cb(bz, b, matchobj):
 
     elif fieldname == "comments":
         val = ""
-        for c in getattr(b, "comments", []):
+        # On standard Bugzilla, comments are not returned as a bug
+        # field.  Use getcomments() which calls the Bug.comments API
+        # endpoint.  Fall back to the attribute for RH Bugzilla where
+        # comments may already be populated via extra_fields.
+        comments = b.__dict__.get("comments")
+        if comments is None:
+            comments = b.getcomments()
+        for c in comments:
             val += ("\n* %s - %s:\n%s\n" % (c['time'],
                      c.get("creator", c.get("author", "")), c['text']))
 

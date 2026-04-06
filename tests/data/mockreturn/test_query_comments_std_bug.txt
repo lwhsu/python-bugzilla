@@ -1,0 +1,9 @@
+{'bugs': [{'assigned_to': 'reporter@example.com',
+           'blocks': [],
+           'cc': ['watcher@example.com'],
+           'component': 'TestComponent',
+           'depends_on': [98765],
+           'id': 100001,
+           'status': 'NEW',
+           'summary': 'Test bug for standard Bugzilla comments'}],
+ 'faults': []}

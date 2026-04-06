@@ -178,3 +178,22 @@ def test_query(run_cli):
         rhbz=True)
     out = run_cli(cmd, fakebz)
     tests.utils.diff_compare(out, "data/clioutput/test_query10.txt")
+
+
+def test_query_comments_nonrhbz(run_cli):
+    """
+    Verify that --full and %{comments} work on standard (non-Red Hat) Bugzilla
+    where comments are not returned as a bug field.  The CLI must not include
+    'comments' in include_fields (the server silently ignores it) and must
+    instead call the separate Bug.comments API endpoint via getcomments().
+    """
+    cmd = "bugzilla query --status DEV --full"
+    fakebz = tests.mockbackend.make_bz(
+        bug_search_args="data/mockargs/test_query_comments_std_search.txt",
+        bug_search_return="data/mockreturn/test_query_comments_std_bug.txt",
+        bug_comments_args="data/mockargs/test_query_comments_std_comments_args.txt",
+        bug_comments_return="data/mockreturn/test_query_comments_std_comments.txt")
+    out = run_cli(cmd, fakebz)
+    tests.utils.diff_compare(out, "data/clioutput/test_query_comments_std.txt")
+    assert "This bug was found on standard Bugzilla." in out
+    assert "Confirmed. Will fix in next release." in out
